@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Home Automation Simple</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Syne', Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(120deg, #ffd600 0%, #000 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-family: 'Syne', Arial, sans-serif;
+    }
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      margin: 30px 0 0 0;
+    }
+    .toggle-label {
+      margin-left: 20px;
+      font-size: 1.3rem;
+      color: #fff;
+      position: static;
+    }
+    .light-status {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-left: 10px;
+      transition: color 0.4s, opacity 0.6s;
+      opacity: 1;
+      letter-spacing: 2px;
+      display: inline-block;
+    }
+    .light-status.on {
+      color: #ffd600;
+      text-shadow: 0 0 8px #ffd600, 0 0 2px #fff;
+    }
+    .light-status.off {
+      color: #222;
+      text-shadow: none;
+      opacity: 0.7;
+    }
+    .light-status.fade-in {
+      animation: fadeInStatus 0.6s;
+    }
+    @keyframes fadeInStatus {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    h1 {
+      margin: 0 0 40px 0;
+      font-size: 3.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-content">
+    <h1>Home Automation</h1>
+    <table style="border-collapse:separate;border-spacing:30px 20px;">
+      <tr>
+        <td style="text-align:right;vertical-align:middle;">
+          <span class="light-bulb" id="bulb1">💡</span>
+          <span class="toggle-label">LIGHT 1</span>
+        </td>
+        <td style="text-align:left;vertical-align:middle;">
+          <button class="toggle-btn off" id="relay1-btn" onclick="toggleRelay('relay1')">
+            <span class="toggle-slider"></span>
+          </button>
+        </td>
+        <td style="text-align:left;vertical-align:middle;">
+          <span id="relay1-status" class="light-status off">OFF</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="text-align:right;vertical-align:middle;">
+          <span class="light-bulb" id="bulb2">💡</span>
+          <span class="toggle-label">LIGHT 2</span>
+        </td>
+   
+        <td style="text-align:left;vertical-align:middle;">
+          <button class="toggle-btn off" id="relay2-btn" onclick="toggleRelay('relay2')">
+            <span class="toggle-slider"></span>
+          </button>
+        </td>
+        <td style="text-align:left;vertical-align:middle;">
+          <span id="relay2-status" class="light-status off">OFF</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    function sendCommand(url) {
+      fetch(url).then(() => {}).catch(() => {});
+    }
+
+    function toggleRelay(relay) {
+      const btn = document.getElementById(relay + '-btn');
+      const status = document.getElementById(relay + '-status');
+      const bulb = document.getElementById(relay === 'relay1' ? 'bulb1' : 'bulb2');
+      const isOn = btn.classList.contains('on');
+      const url = isOn
+        ? `http://192.168.4.1/${relay}/off`
+        : `http://192.168.4.1/${relay}/on`;
+      sendCommand(url);
+      btn.classList.toggle('on');
+      btn.classList.toggle('off');
+      // Status update with fade effect
+      if (!isOn) {
+        status.textContent = 'ON';
+        status.classList.remove('off');
+        status.classList.add('on', 'fade-in');
+        bulb.classList.add('on');
+        setTimeout(() => {
+          status.classList.remove('fade-in');
+        }, 600);
+      } else {
+        status.textContent = 'OFF';
+        status.classList.remove('on');
+        status.classList.add('off');
+        bulb.classList.remove('on');
+      }
+    }
+  </script>
+</body>
+
+</html>
